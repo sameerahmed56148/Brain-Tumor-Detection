@@ -1,0 +1,14 @@
+-- Create the database
+CREATE DATABASE brain_tumor_detection;
+
+-- Use the created database
+USE brain_tumor_detection;
+
+-- Create a table for user registration and login
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(100) NOT NULL UNIQUE,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,  -- Increased size for hashed passwords
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brain Tumor Detection</title>
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #ffffff;
+        }
+
+        h1 {
+            font-size: 42px;
+            margin-bottom: 30px;
+            color: #ffffff;
+            text-shadow: 3px 3px 8px rgba(0, 0, 0, 0.7);
+            animation: fadeInDown 1s ease-in-out;
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        form {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+            text-align: center;
+            animation: fadeInUp 1s ease-in-out;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        input[type="file"] {
+            background: rgba(255, 255, 255, 0.8);
+            border: none;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 25px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 18px;
+            transition: background 0.3s, box-shadow 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        input[type="file"]:hover {
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        button {
+            background: linear-gradient(90deg, #ff416c, #ff4b2b);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 18px;
+            width: 100%;
+            margin-top: 15px;
+            transition: background 0.3s, transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        button:hover {
+            background: linear-gradient(90deg, #ff4b2b, #ff416c);
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        #imagePreview {
+            max-width: 100%;
+            height: auto;
+            margin-top: 25px;
+            display: none;
+            border-radius: 10px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+            animation: zoomIn 0.7s ease-in-out;
+        }
+
+        @keyframes zoomIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        #detectionMessage {
+            margin-top: 25px;
+            font-size: 22px;
+            font-weight: bold;
+            color: #ffffff;
+            text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.5);
+        }
+
+        p {
+            margin-top: 30px;
+            font-size: 16px;
+        }
+
+        a {
+            color: #ff416c;
+            text-decoration: none;
+            transition: color 0.3s, text-shadow 0.3s;
+            font-weight: bold;
+        }
+
+        a:hover {
+            color: #ff4b2b;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.5);
+        }
+
+        @media (max-width: 400px) {
+            h1 {
+                font-size: 32px;
+            }
+
+            form {
+                width: 90%;
+                padding: 30px;
+            }
+        }
+    </style>
+    <script>
+        function previewImage(event) {
+            const imagePreview = document.getElementById('imagePreview');
+            const imageData = document.getElementById('imageData');
+            const file = event.target.files[0];
+            const reader = new FileReader();
+
+            reader.onload = function(e) {
+                imagePreview.src = e.target.result;
+                imagePreview.style.display = 'block';
+                imageData.value = e.target.result;
+            }
+            reader.readAsDataURL(file);
+        }
+
+        function detectTumor() {
+            const form = document.getElementById('detectForm');
+            const formData = new FormData(form);
+            
+            fetch('/detect', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.text())
+            .then(data => {
+                document.getElementById('detectionMessage').innerHTML = data;
+            })
+            .catch(error => console.error('Error:', error));
+        }
+
+        function viewTumorRegion() {
+            const imageData = document.getElementById('imageData').value;
+
+            fetch('/view_tumor_region', {
+                method: 'POST',
+                body: JSON.stringify({ image_data: imageData }),
+                headers: { 'Content-Type': 'application/json' }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.image_url) {
+                    window.open(data.image_url, '_blank');
+                } else {
+                    alert('No tumor region detected or error occurred.');
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        }
+    </script>
+</head>
+<body>
+    <div>
+        <h1>Welcome to Brain Tumor Detection</h1>
+        <form id="detectForm" onsubmit="event.preventDefault(); detectTumor();">
+            <input type="file" id="imageInput" accept="image/*" onchange="previewImage(event)" required>
+            <input type="hidden" id="imageData" name="image_data">
+            <button type="submit">Detect Brain Tumor</button>
+            <button type="button" onclick="viewTumorRegion()">View Tumor Region</button>
+        </form>
+        <img id="imagePreview" src="" alt="Image Preview">
+        <div id="detectionMessage"></div>
+        <p><a href="/">Logout</a></p>
+    </div>
+</body>
+</html>
